@@ -3,32 +3,58 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Digital Kaleidoscope Research Group</title>
+  <title>Kaleidoscope Lab · Project Sites</title>
+  <meta name="description" content="Manuscripts and project sites from the Kaleidoscope Lab, Imperial College London.">
   <style>
-    body { font: 16px/1.5 system-ui, sans-serif; max-width: 44rem; margin: 3rem auto; padding: 0 1rem; }
-    li { margin-bottom: 1rem; list-style: none; }
-    ul { padding: 0; }
-    a { font-weight: 600; }
-    p { margin: .2rem 0 0; color: #555; }
+    :root { --fg: #1d1d1f; --muted: #5f6368; --bg: #fafafa; --card: #fff; --line: #e3e3e6; --accent: #2b5fd9; }
+    @media (prefers-color-scheme: dark) {
+      :root { --fg: #e8e8ea; --muted: #a0a3a8; --bg: #141416; --card: #1d1d20; --line: #2e2e33; --accent: #7aa2ff; }
+    }
+    body { font: 16px/1.55 system-ui, sans-serif; color: var(--fg); background: var(--bg); max-width: 46rem; margin: 3rem auto; padding: 0 1rem; }
+    a { color: var(--accent); }
+    header p { margin: .4rem 0; }
+    .muted { color: var(--muted); }
+    ul { list-style: none; padding: 0; margin: 2rem 0; }
+    li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.2rem; margin-bottom: 1rem; }
+    h2 { font-size: 1.1rem; margin: 0; }
+    h2 a { text-decoration: none; }
+    .desc { margin: .3rem 0 .5rem; }
+    .meta { font-size: .85rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
+    footer { font-size: .85rem; color: var(--muted); margin-top: 3rem; }
   </style>
 </head>
 <body>
-  <h1>Digital Kaleidoscope Research Group</h1>
-  <ul id="sites"><li>Loading…</li></ul>
+  <header>
+    <h1>Kaleidoscope Lab</h1>
+    <p>We are a research group at Imperial College London studying digital wellbeing: how digital technologies affect our lives, using open and reproducible methods.</p>
+    <p>Many of our manuscripts are publicly available here as GitHub Pages sites, alongside their analysis code and supplementary materials. For our team, publications, and news, visit <a href="https://digital-kaleidoscope.org">digital-kaleidoscope.org</a>.</p>
+  </header>
+
+  <ul id="sites"><li class="muted">Loading project sites…</li></ul>
+
+  <footer>This list updates automatically from the public repositories of <a href="https://github.com/digital-kaleidoscope">github.com/digital-kaleidoscope</a>.</footer>
+
   <script>
     const org = "digital-kaleidoscope";
+    const fmtDate = d => new Date(d).toLocaleDateString("en-GB", { year: "numeric", month: "short" });
+
     fetch(`https://api.github.com/orgs/${org}/repos?per_page=100&sort=pushed`)
       .then(r => r.json())
       .then(repos => {
         const sites = repos.filter(r => r.has_pages && r.name !== `${org}.github.io`);
         document.getElementById("sites").innerHTML = sites.map(r => `
           <li>
-            <a href="${r.homepage || `https://${org}.github.io/${r.name}/`}">${r.name}</a>
-            <p>${r.description ?? ""}</p>
+            <h2><a href="${r.homepage || `https://${org}.github.io/${r.name}/`}">${r.name}</a></h2>
+            <p class="desc ${r.description ? "" : "muted"}">${r.description ?? "No description yet."}</p>
+            <div class="meta">
+              <span>Updated ${fmtDate(r.pushed_at)}</span>
+              ${r.topics.length ? `<span>${r.topics.join(" · ")}</span>` : ""}
+              <a href="${r.html_url}">Source on GitHub</a>
+            </div>
           </li>`).join("");
       })
       .catch(() => {
-        document.getElementById("sites").innerHTML = "<li>Could not load site list.</li>";
+        document.getElementById("sites").innerHTML = `<li class="muted">Could not load the site list. Browse <a href="https://github.com/${org}">our repositories</a> instead.</li>`;
       });
   </script>
 </body>
