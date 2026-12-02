@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Digital Kaleidoscope Research Group</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 44rem; margin: 3rem auto; padding: 0 1rem; }
+    li { margin-bottom: 1rem; list-style: none; }
+    ul { padding: 0; }
+    a { font-weight: 600; }
+    p { margin: .2rem 0 0; color: #555; }
+  </style>
+</head>
+<body>
+  <h1>Digital Kaleidoscope Research Group</h1>
+  <ul id="sites"><li>Loading…</li></ul>
+  <script>
+    const org = "digital-kaleidoscope";
+    fetch(`https://api.github.com/orgs/${org}/repos?per_page=100&sort=pushed`)
+      .then(r => r.json())
+      .then(repos => {
+        const sites = repos.filter(r => r.has_pages && r.name !== `${org}.github.io`);
+        document.getElementById("sites").innerHTML = sites.map(r => `
+          <li>
+            <a href="${r.homepage || `https://${org}.github.io/${r.name}/`}">${r.name}</a>
+            <p>${r.description ?? ""}</p>
+          </li>`).join("");
+      })
+      .catch(() => {
+        document.getElementById("sites").innerHTML = "<li>Could not load site list.</li>";
+      });
+  </script>
+</body>
+</html>
